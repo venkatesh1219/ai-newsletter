@@ -1,0 +1,31 @@
+// Prisma schema for the AI Toolkit newsletter SaaS.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Subscriber {
+  id                String   @id @default(cuid())
+  name              String
+  email             String   @unique
+  verified          Boolean  @default(false)
+  verificationToken String?  @unique
+  // Unique code this subscriber can share to refer others.
+  referralCode      String   @unique @default(cuid())
+  // referralCode of the subscriber who referred this person (nullable).
+  referredBy        String?
+  verifiedAt        DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([referredBy])
+  @@index([verified])
+  @@index([createdAt])
+}
